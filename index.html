@@ -13,8 +13,8 @@ body{margin:0;color:var(--ink);font:13px/1.45 "Microsoft JhengHei","PingFang TC"
 #app{height:100vh;height:100dvh;display:grid;gap:8px;padding:8px;grid-template-rows:clamp(64px,9.6vh,104px) minmax(0,1.45fr) minmax(0,1fr)}
 .row{display:grid;gap:8px;min-width:0;min-height:0}
 #r1{grid-template-columns:minmax(0,1.7fr) minmax(0,1.7fr) minmax(0,1.6fr) auto}
-#r2{grid-template-columns:minmax(0,1fr) minmax(0,2.85fr) minmax(0,2.15fr)}
-#r3{grid-template-columns:minmax(0,1.95fr) minmax(0,1.7fr) minmax(0,1.1fr) minmax(0,.9fr) minmax(0,1.35fr)}
+#r2{grid-template-columns:minmax(0,1fr) minmax(0,2.7fr) minmax(0,2.3fr)}
+#r3{grid-template-columns:minmax(0,2fr) minmax(0,1.5fr) minmax(0,1.5fr) minmax(0,1.15fr) minmax(0,1.35fr)}
 .p{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;padding:8px 11px 9px;background:linear-gradient(#0d131b,#0a0e14);border:1px solid var(--line);animation:boot .5s backwards}
 .p::before,.p::after{content:"";position:absolute;width:12px;height:12px;border:2px solid #4a5a6d;pointer-events:none}
 .p::before{left:-1px;top:-1px;border-right:0;border-bottom:0}.p::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
@@ -58,11 +58,20 @@ select{color:var(--ink);padding:0 3px}button:hover{color:var(--ink);border-color
 .deal{display:grid;grid-template-columns:38px 46px 90px 100px minmax(20px,1fr) 56px 62px 13px;gap:8px;align-items:center;width:100%;height:auto;min-height:0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:12.5px var(--mono);text-align:left;padding:0 4px;overflow:hidden}
 .deal>*{white-space:nowrap}.deal>:nth-child(6),.deal>:nth-child(7){text-align:right}
 #dealhead{flex:none;border:0;cursor:default;color:var(--ink2);font:11px/16px "Microsoft JhengHei",sans-serif}
-#deals{flex:1;min-height:0;display:grid;grid-template-rows:repeat(10,minmax(0,1fr))}.deal.new{animation:drop .55s}@keyframes drop{from{transform:translateY(-18px);opacity:0;background:#2b3a4d}}
+#deals{flex:1;min-height:0;display:grid;grid-template-rows:repeat(7,minmax(0,1fr))}.deal.new{animation:drop .55s}@keyframes drop{from{transform:translateY(-18px);opacity:0;background:#2b3a4d}}
 button.deal:hover,button.deal.pick{background:var(--soft)}button.deal.pick{box-shadow:inset 2px 0 var(--gold)}
 .chip{background:var(--c);color:#05080c;font-weight:600;text-align:center;line-height:19px}
 .bar{height:7px;background:#182130;position:relative}.bar u{position:absolute;top:0;bottom:0;background:var(--c)}.bar::after{content:"";position:absolute;left:33.3%;top:-3px;bottom:-3px;width:1px;background:var(--ink2)}
-@container deals (max-width:480px){.deal{grid-template-columns:38px 46px 88px minmax(12px,1fr) 54px 60px 13px}.deal .px{display:none}.deal>:nth-child(5){text-align:left}}@container deals (max-width:400px){.deal{gap:4px;padding:0}}
+@container deals (max-width:480px){.deal{grid-template-columns:38px 46px 88px minmax(12px,1fr) 54px 60px 13px}.deal .px{display:none}.deal>:nth-child(5){text-align:left}}@container deals (max-width:400px){.deal{gap:4px;padding:0;font-size:12px;grid-template-columns:32px 42px 82px minmax(10px,1fr) 52px 58px}.deal>:nth-child(8){display:none}}
+.score{container:score/inline-size}@container score (max-width:275px){.score .key{display:none}}
+/* AI 想法 */
+#mindbox{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:7px;scrollbar-width:thin;scrollbar-color:#2a3543 transparent;font-size:13px;line-height:1.5}
+.now{flex:none;border:1px solid var(--c,var(--line));border-left-width:4px;background:#0f151d;padding:7px 11px 8px;display:grid;gap:4px}.now p,.th p,.rule p{margin:0;overflow-wrap:anywhere}
+.now .say{font-size:clamp(14px,2.1vh,17px);line-height:1.5}.tl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--ink2);font-size:12px}.tl .chip{padding:0 9px}
+.lab{display:inline-block;color:var(--ink2);font-size:12px;margin-right:8px}
+.th{flex:none;border-left:2px solid var(--c,var(--line));padding:0 0 1px 10px}.th .tl{font-size:12px}
+.rule{flex:none;display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:start;border:1px solid var(--line);background:#0f151d;padding:7px 10px}.rule>b{font:600 19px/1.25 var(--mono);color:var(--gold)}
+#mindbox h3{flex:none;margin:4px 0 0;font-size:12px;font-weight:600;color:var(--ink2)}button.th{display:block;width:100%;height:auto;white-space:normal;text-align:left;background:none;border-width:0 0 0 2px;color:var(--ink);font-size:13px;line-height:1.5}button.th:hover{background:var(--soft)}
 /* 第三列 */
 .ring{position:relative;aspect-ratio:1;width:100%}.ring svg{width:100%;height:100%;overflow:visible}.ring circle{fill:none;stroke-width:9;stroke:#2a3543}.ring .v{stroke:var(--gold);stroke-linecap:round;filter:drop-shadow(0 0 4px var(--gold));transition:stroke-dasharray .8s;transform:rotate(-90deg);transform-origin:50% 50%}
 .ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:11px;color:var(--ink2);line-height:1.35}.ring b{font:600 clamp(17px,2.9vh,26px)/1.1 var(--mono);color:var(--ink)}
@@ -83,16 +92,17 @@ dialog{color:var(--ink);background:#0b0f15;border:1px solid #3a4757;padding:16px
 #all{width:min(1240px,96vw);height:92vh;max-height:none;flex-direction:column;gap:10px}#all[open]{display:flex}#all header{display:flex;align-items:center;gap:12px}#allbox{flex:1;overflow:auto;scrollbar-color:#2a3543 transparent}
 table{border-collapse:collapse;width:100%;font:12.5px var(--mono)}th{position:sticky;top:0;background:#0b0f15;color:var(--ink2);font:500 12px "Microsoft JhengHei",sans-serif}th,td{padding:6px 9px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}th.l,td.l{text-align:left}tbody tr{cursor:pointer}tbody tr:hover,tbody tr:focus{background:var(--soft)}td .chip{display:inline-block;padding:0 9px}
 #dialog{width:min(560px,92vw)}#dialog input{width:100%;padding:7px 10px;border:1px solid var(--line);background:#06080c}#dialog p{color:var(--ink2);margin:8px 0}#dialog .btns{display:flex;gap:8px}#bad{color:var(--loss)!important;min-height:1.4em}
-@media(max-width:1380px){#demo span{display:none}#r3 .key{gap:4px}#r3 .key b::before{margin-right:2px}}
+.opt.six{font-size:11px}.opt.six~.opt.six{margin-left:-2px}
+@media(max-width:1380px){#demo span,.chart .key{display:none}#r3 .key{gap:4px}#r3 .key b::before{margin-right:2px}}
 /* 手機或很矮的視窗：放不下一個螢幕，改成往下捲 */
-@media(max-width:1080px),(max-height:520px){body{overflow:auto}#app{height:auto;display:block}#app .row{grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));margin-bottom:8px}.p{min-height:104px}#r2 .p,#r3 .p{height:330px}#r2 .p.chart{height:480px}#r2 .p.core{height:430px}#r2 .p.deals{height:430px}.chart>header{flex-wrap:wrap}.chart .key{display:none}#r1 .brand,#r2 .p,#r3 .p:last-child{grid-column:1/-1}}
+@media(max-width:1080px),(max-height:520px){body{overflow:auto}#app{height:auto;display:block}#app .row{grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));margin-bottom:8px}.p{min-height:104px}#r2 .p,#r3 .p{height:330px}#r2 .p.chart{height:480px}#r2 .p.core{height:430px}#r2 .p.mind{height:520px}#r3 .p.deals{grid-column:1/-1}.chart>header{flex-wrap:wrap}.chart .key{display:none}#r1 .brand,#r2 .p,#r3 .p:last-child{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
 <div class="row" id="r1">
-  <section class="p brand" aria-label="狀態"><div><h1 id="name">交易員觀測站</h1><select id="game" aria-label="選擇遊戲" hidden></select><span class="tag" id="demo" title="真實走勢（已偽裝）＋假的交易員，不是 Nemotron 的成績">範例<span>・假的交易員</span></span><span class="pill" id="state">讀取中</span></div>
+  <section class="p brand" aria-label="狀態"><div><h1 id="name">交易員觀測站</h1><select id="game" aria-label="選擇遊戲" hidden></select><span class="tag" id="demo" title="真實走勢（已偽裝）＋假的交易員，不是真的 LLM 的成績">範例<span>・假的交易員</span></span><span class="pill" id="state">讀取中</span></div>
     <div><span id="clock"></span><div class="tick"><div id="tick"></div></div></div></section>
   <section class="p"><header><i>01</i><h2>帳戶</h2><span class="sub" id="eqs"></span></header><div id="ecgbox"><canvas id="ecg" aria-hidden="true"></canvas></div><b class="big" id="eq"></b></section>
   <section class="p"><header><i>02</i><h2>電費</h2><span class="sub push" id="fee"></span></header><div id="cells" role="img"></div><div id="ramp"></div></section>
@@ -100,20 +110,20 @@ table{border-collapse:collapse;width:100%;font:12.5px var(--mono)}th{position:st
     <div class="seg" id="speed" role="group" aria-label="重播速度"><button data-s="0">暫停</button><button data-s="1">1×</button><button data-s="4">4×</button><button data-s="16">16×</button><button data-s="64">64×</button></div></nav>
 </div>
 <div class="row" id="r2">
-  <section class="p core"><header><i>03</i><h2>決策核心</h2><span class="sub push">粒子比例＝機率</span></header><div class="box"><canvas id="core" role="img" aria-label="粒子球：每種顏色的比例就是模型給的機率，數值在下方"></canvas></div><div id="odds"></div><div id="order"></div></section>
+  <section class="p core"><header><i>03</i><h2>決策核心</h2><span class="sub push" id="corenote"></span></header><div class="box"><canvas id="core" role="img" aria-label="粒子球：每種顏色的比例就是模型給的機率，數值在下方"></canvas></div><div id="odds"></div><div id="order"></div></section>
   <section class="p chart"><header><i>04</i><h2>買賣點</h2>
     <div class="seg" id="mode" role="group" aria-label="K 線單位"><button data-m="L">折線</button><button data-m="1">1 分 K</button><button data-m="15">15 分 K</button></div>
     <select id="day" aria-label="第幾天"></select>
     <div class="seg" id="count" role="group" aria-label="顯示幾根"><button data-n="60">60 根</button><button data-n="240">240 根</button><button data-n="0">整天</button></div>
     <span class="key push"><b style="--c:var(--up)">多</b><b style="--c:var(--down)">空</b><b style="--c:var(--close)">想平倉</b></span></header>
     <div class="box"><canvas id="main" tabindex="0" role="img" aria-label="K 線與買賣點。左右方向鍵逐根移動，拖曳可以往前往後看。"></canvas></div><input type="range" id="scrub" aria-label="這一天的時間軸"></section>
-  <section class="p deals"><header><i>05</i><h2>交易流水</h2><span class="sub" id="dealn"></span><button class="push" id="expand">展開全部 ⤢</button></header><div class="deal" id="dealhead"><span>編號</span><span>方向</span><span>進場時間</span><span class="px">進場價 → 出場價</span><span>賠｜賺</span><span>R</span><span>損益</span><span></span></div><div id="deals"></div></section>
+  <section class="p mind"><header><i>05</i><h2>AI 想法</h2><div class="seg" id="tab" role="group" aria-label="看想法、復盤或鐵律"><button data-t="now">想法</button><button data-t="review">復盤</button><button data-t="rules">鐵律</button></div><span class="sub push" id="mindn"></span></header><div id="mindbox" tabindex="0"></div></section>
 </div>
 <div class="row" id="r3">
-  <section class="p"><header><i>06</i><h2>帳戶曲線</h2><span class="sub push" id="peak"></span></header><div class="box"><canvas id="curve" role="img" aria-label="帳戶變化"></canvas></div></section>
-  <section class="p"><header><i>07</i><h2>停損防線</h2><span class="sub push" id="stopn"></span></header><div class="box"><canvas id="stop" role="img" aria-label="每筆交易從進場到出場的走法，撞到紅線就是停損"></canvas></div><div id="stops"></div></section>
-  <section class="p"><header><i>08</i><h2>戰績分佈</h2><span class="key push"><b style="--c:var(--up)">多</b><b style="--c:var(--down)">空</b><b style="--c:var(--ink)">最新</b></span></header><div class="box"><canvas id="dist" role="img" aria-label="每筆交易的賺賠分佈"></canvas></div></section>
-  <section class="p"><header><i>09</i><h2>把握與勝率</h2></header><div class="box"><canvas id="calib" role="img" aria-label="按下時的把握對照勝率"></canvas></div></section>
+  <section class="p deals"><header><i>06</i><h2>交易流水</h2><span class="sub" id="dealn"></span><button class="push" id="expand">展開全部 ⤢</button></header><div class="deal" id="dealhead"><span>編號</span><span>方向</span><span>進場時間</span><span class="px">進場價 → 出場價</span><span>賠｜賺</span><span>R</span><span>損益</span><span></span></div><div id="deals"></div></section>
+  <section class="p"><header><i>07</i><h2>帳戶曲線</h2><span class="sub push" id="peak"></span></header><div class="box"><canvas id="curve" role="img" aria-label="帳戶變化"></canvas></div></section>
+  <section class="p"><header><i>08</i><h2>停損防線</h2><span class="sub push" id="stopn"></span></header><div class="box"><canvas id="stop" role="img" aria-label="每筆交易從進場到出場的走法，撞到紅線就是停損"></canvas></div><div id="stops"></div></section>
+  <section class="p score"><header><i>09</i><h2>戰績</h2><div class="seg" id="half" role="group" aria-label="看分佈或把握"><button data-h="dist">分佈</button><button data-h="calib">把握</button></div><span class="key push" id="distkey"><b style="--c:var(--up)">多</b><b style="--c:var(--down)">空</b><b style="--c:var(--ink)">最新</b></span></header><div class="box"><canvas id="dist" role="img" aria-label="每筆交易的賺賠分佈"></canvas><canvas id="calib" hidden role="img" aria-label="按下時的把握對照勝率"></canvas></div></section>
   <section class="p"><header><i>10</i><h2>外援通訊</h2><span class="sub push" id="hwhen"></span></header><div class="talk"><nav id="rail" aria-label="選擇第幾次外援"></nav><div id="chat" tabindex="0"></div></div>
     <div class="energy"><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42"/><circle class="v" id="enring" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="0 100"/></svg><div><b id="entok"></b></div></div><div><div id="ena"></div><div class="sub" id="enb"></div></div></div></section>
 </div>
@@ -154,11 +164,11 @@ async function get(file){
   return x;
 }
 let gen=0,I=null,rules=RULES,TR=[],POS=null,SUM=[0],VAL=[0],CV=[],CVP=[],DAY1=new Map(),trouble="";
-const days=new Map(),busy=new Map(),missed=new Map();
+const TH=new Map(),days=new Map(),busy=new Map(),missed=new Map();
 function loadDay(d,fresh){                       // 抓一天的 K 線；同一天正在抓就不重複抓
   if(days.has(d)&&!fresh)return Promise.resolve();
   const mine=gen,id=mine+"|"+d;
-  if(!busy.has(id))busy.set(id,get(String(d)).then(x=>{if(mine===gen)days.set(d,x.rows)},e=>{missed.set(d,clock);throw e}).finally(()=>busy.delete(id)));
+  if(!busy.has(id))busy.set(id,get(String(d)).then(x=>{if(mine===gen){days.set(d,x.rows);TH.set(d,x.thoughts||[])}},e=>{missed.set(d,clock);throw e}).finally(()=>busy.delete(id)));
   return busy.get(id);
 }
 function digest(){                               // 總覽 → 之後會一直用到的累計
@@ -179,7 +189,7 @@ function build(d,k){
   R=[];KEY=[];Q=[];QOF=[];WPK=[];D=d;const list=[];
   for(let x=d;x>0&&x>d-4&&days.has(x);x--)list.unshift(x);
   for(const x of list){if(x===d)DAY0=R.length;for(const r of days.get(x)){
-    const i=R.length,q=x*1000+Math.floor((r[0]-1)/15),o={d:x,b:r[0],o:r[1],h:r[2],l:r[3],c:r[4],e:r[5],m:r[6],p:r.slice(7),z:i};
+    const i=R.length,q=x*1000+Math.floor((r[0]-1)/15),o={d:x,b:r[0],o:r[1],h:r[2],l:r[3],c:r[4],e:r[5],m:r[6],p:r.slice(7),z:i};o.say=o.m||!I.thinker||!i?o:R[i-1].say;
     if(!Q.length||Q[Q.length-1].q!==q)Q.push({q,a:i,o:o.o,h:o.h,l:o.l});
     const g=Q[Q.length-1];g.h=Math.max(g.h,o.h);g.l=Math.min(g.l,o.l);g.c=o.c;g.z=i;QOF.push(Q.length-1);
     KEY.push(key([x,o.b]));WPK.push(Math.max(i?WPK[i-1]:0,o.e));R.push(o)}}
@@ -221,6 +231,8 @@ function derive(jumped){
   if(jumped||!old||old.open?.n!==open?.n||old.n!==n)order();
   if(jumped||!old||old.r.d!==r.d)power();
   if(jumped||!old||old.helps.length!==helps.length){if(!jumped&&old)pick=null;chat(!jumped);ticker()}
+  const th=lastThought(),dead=I.thinker&&(I.deaths||[]).find(x=>key(x.at)<=now&&r.d<x.until);V.dead=dead;
+  if(jumped||!old||th!==shownTh||tab!=="now"&&old.n!==n)think(th);
   if(T%60===0)dirty=true;
   hud();
 }
@@ -228,13 +240,14 @@ function hud(){
   const r=V.r,o=V.open,d=r.e-I.start,st=$("state");
   if(I.over&&atEnd()){st.style.color=C.loss;st.textContent="已關機"}
   else if(I.waiting_opus&&atEnd()){st.style.color=C.gold;st.textContent="等待 Opus"}
+  else if(V.dead){st.style.color=C.loss;st.textContent=`資金賠光，第 ${V.dead.until} 天復活`}
   else{st.style.color=o?side(o):C.ink2;st.textContent=o?`持倉中 ${arrow(o)} ${sg(V.fr,1)}R`:"空手觀望"}
   $("clock").textContent=`第 ${r.d} 天 第 ${r.b} 拍`;$("clock").className=API&&play!=="live"?"past":"";
   $("eqs").textContent=`${money(d)}（${sg(d/I.start*100)}%）`;$("eq").style.color=d<0?C.loss:C.win;$("eq").style.textShadow=`0 0 20px ${d<0?"#e5484d88":"#23c04a88"}`;
   $("peak").textContent=`最高 ${num(V.peak)}`;
   $("fee").textContent=r.d<=rules.fee_free_days?`免費，第 ${rules.fee_free_days+1} 天起收`:`已付 ${num(V.fees)}`;
-  const names=r.m==="hold"?[["平倉",r.p[1],C.close],["續抱",r.p[0],o?side(o):C.wait]]:r.m==="flat"?[["做多",r.p[0],C.up],["等待",r.p[2],C.wait],["做空",r.p[1],C.down]]:[["沒有判斷",0,C.wait]],top=Math.max(...names.map(x=>x[1]));
-  $("odds").replaceChildren(...names.map(([s,v,c])=>{const e=el("div",v===top&&v>0?"top":"",el("u"),s,el("b","",pc(v)));e.style.setProperty("--c",c);return e}));
+  const y=r.say,names=y.m==="hold"?[["平倉",y.p[1],C.close],["續抱",y.p[0],o?side(o):C.wait]]:y.m==="flat"?[["做多",y.p[0],C.up],["等待",y.p[2],C.wait],["做空",y.p[1],C.down]]:[["沒有判斷",0,C.wait]],top=Math.max(...names.map(x=>x[1]));
+  $("odds").replaceChildren(...names.map(([s,v,c])=>{const e=el("div",v===top&&v>0?"top":"",el("u"),s,el("b","",I.thinker&&!v?"－":pc(v)));e.style.setProperty("--c",c);return e}));
   $("scrub").min=DAY0;$("scrub").max=R.length-1;$("scrub").value=T;if(document.activeElement!==$("day"))$("day").value=D;
 }
 function controls(){
@@ -247,7 +260,7 @@ const notice=()=>trouble||(I?.waiting_opus?"⏸ 遊戲停在斷點，請到 Cola
 function ticker(){
   const box=$("tick"),s=notice();box.parentNode.classList.toggle("stay",!!s);
   if(s){box.replaceChildren(el("span","alert",s));return}
-  const ev=DONE.slice(-7).reverse().map(t=>[`${arrow(t)} #${t.n}`,side(t),`${sg(t.r)}R ${how(t)}${t.noted?"，寫進筆記本":""}`]);
+  const ev=DONE.slice(-7).reverse().map(t=>[`${arrow(t)} #${t.n}`,side(t),`${sg(t.r)}R ${how(t)}${t.noted&&!I.thinker?"，寫進筆記本":""}`]);
   for(const h of V.helps.slice(-1))ev.splice(2,0,["☎ "+who(h),C.gold,h.zh.slice(0,22)+"…"]);
   if(!ev.length)ev.push(["還沒有交易",C.ink2,"等它按下第一次按鈕"]);
   const make=()=>ev.map(([a,c,b])=>{const k=el("b","",a+" ");k.style.color=c;return el("span","",k,b)});
@@ -264,8 +277,8 @@ function power(){
 // ── 下單內容 ──
 function order(){
   const t=V.open||DONE[DONE.length-1],box=$("order");if(!t){box.replaceChildren(el("span","sub","還沒有下過單"));return}
-  const row=(name,opts,on,p)=>el("div","",el("span","",name),...opts.map(([k,s],i)=>{const e=el("div","opt"+(k===on?" on":""),el("span","",s));if(p){e.append(el("small","",pc(p[i])));e.style.setProperty("--p",p[i]*100+"%")}else if(k===on)e.style.setProperty("--p","100%");e.style.setProperty("--c",side(t));return e}));
-  box.replaceChildren(el("span","sub",`${V.open?"這一筆":"上一筆"}實際下的單 #${t.n}`),row("方向",[["UP","▲ 多"],["DOWN","▼ 空"]],t.button),row("倉位",Object.entries(SIZE),t.size,t.odds?.[0]),row("停損",Object.entries(STOP),t.stop_kind,t.odds?.[1]));
+  const row=(name,opts,on,p)=>el("div","",el("span","",name),...opts.map(([k,s],i)=>{const e=el("div","opt"+(opts.length>4?" six":"")+(k===on?" on":""),el("span","",s));if(p){e.append(el("small","",pc(p[i])));e.style.setProperty("--p",p[i]*100+"%")}else if(k===on)e.style.setProperty("--p","100%");e.style.setProperty("--c",side(t));return e}));
+  box.replaceChildren(el("span","sub",`${V.open?"這一筆":"上一筆"}實際下的單 #${t.n}`),row("方向",[["UP","▲ 多"],["DOWN","▼ 空"]],t.button),row(I.thinker?"風險":"倉位",I.thinker?I.risk_steps.map(x=>[x,x]):Object.entries(SIZE),t.size,t.odds?.[0]),row("停損",Object.entries(STOP),t.stop_kind,t.odds?.[1]));
 }
 
 // ── 交易流水 ──
@@ -277,17 +290,60 @@ function dealRow(t){
   b.title=t.pending?"正在決定要不要寫進筆記本":t.noted?"有寫進筆記本":"沒有寫進筆記本";b.onclick=()=>jump(t);return b;
 }
 function deals(moved){
-  const list=DONE.slice(-10).reverse().map(dealRow);if(moved&&list[0])list[0].classList.add("new");
+  const list=DONE.slice(-7).reverse().map(dealRow);if(moved&&list[0])list[0].classList.add("new");
   $("deals").replaceChildren(...(list.length?list:[el("span","sub","還沒有完成的交易")]));$("dealn").textContent=`共 ${num(V.n)} 筆`;$("expand").disabled=!V.n;
 }
 function openAll(){
   const list=DONE.slice().reverse(),body=$("allrows");let shown=0;body.replaceChildren();
   const more=()=>{for(const t of list.slice(shown,shown+100)){
     const chip=el("span","chip",arrow(t)),tr=el("tr"),r=el("td","",sg(t.r)+"R"),w=(a,b)=>`第${a}天 ${b}拍`;chip.style.setProperty("--c",side(t));r.style.color=t.r<0?C.loss:C.win;
-    tr.append(el("td","l dim","#"+t.n),el("td","l",chip),el("td","l",w(...t.in)),el("td","l",w(...t.out)),el("td","",num(t.entry,2)),el("td","",num(t.exit,2)),el("td","",num(t.stop,2)),el("td","",SIZE[t.size]||"－"),el("td","",STOP[t.stop_kind]||"－"),el("td","",pc(t.prob)),el("td","",String(t.held)),el("td","l",how(t)),el("td","",money(t.pnl)),r,el("td","l",t.pending?"決定中":t.noted?"✎ 有記":"沒記"));
+    tr.append(el("td","l dim","#"+t.n),el("td","l",chip),el("td","l",w(...t.in)),el("td","l",w(...t.out)),el("td","",num(t.entry,2)),el("td","",num(t.exit,2)),el("td","",num(t.stop,2)),el("td","",SIZE[t.size]||t.size||"－"),el("td","",STOP[t.stop_kind]||"－"),el("td","",pc(t.prob)),el("td","",String(t.held)),el("td","l",how(t)),el("td","",money(t.pnl)),r,el("td","l",t.pending?"決定中":t.noted?"✎ 有記":"沒記"));
     tr.tabIndex=0;tr.onclick=()=>{$("all").close();jump(t)};tr.onkeydown=e=>{if(e.key==="Enter")tr.onclick()};body.append(tr)}shown+=100};
   more();$("allbox").onscroll=e=>{const b=e.currentTarget;if(shown<list.length&&b.scrollTop+b.clientHeight>b.scrollHeight-400)more()};
   $("alln").textContent=`共 ${num(list.length)} 筆，往下滑看更早的；點一筆，整頁會回到那一刻`;$("all").showModal();$("allbox").scrollTop=0;
+}
+
+// ── AI 想法 ──
+let tab="now",shownTh;
+const ACT={up:["▲ 按多",C.up],down:["▼ 按空",C.down],wait:["等待",C.wait],hold:["續抱",C.gold],close:["平倉",C.close]},KIND={recall:["翻看以前的 K 線",C.ink2],ask:["呼叫外援",C.gold],death:["資金賠光",C.loss],watch:["只能看",C.wait],review:["收盤復盤",C.close],rules:["改寫鐵律",C.gold]};
+const known=()=>{const now=KEY[T],o=[];for(let d=Math.max(1,D-3);d<=D;d++)for(const t of TH.get(d)||[])if(d*1e4+t.b<=now)o.push({...t,d,src:t});return o};
+function lastThought(){const l=TH.get(D)||[];let t=null;for(const x of l)if(D*1e4+x.b<=KEY[T])t=x;else break;return t}
+const chipOf=t=>{const[s,c]=ACT[t.act]||KIND[t.k]||["想法",C.ink2],e=el("span","chip",s);e.style.setProperty("--c",c);return[e,c]},line=(a,b,cls)=>el("p",cls||"",el("span","lab",a),b);
+const tags=(...a)=>a.filter(Boolean).map(x=>el("span","",x)),gap=s=>/^[\w#]/.test(s)?" "+s:s;
+const why=t=>{const a=t.because||"",b=t.so||"";return(a?(/^因為/.test(a)?"":"因為")+gap(a):"")+(b?(a?"，":"")+(/^(所以|新鐵律|先翻看|鐵律沒有)/.test(b)?"":"所以")+gap(b):"")};
+function thoughtLines(t){
+  if(t.k==="review")return[line("做對",t.look||"－"),line("做錯",t.because||"－"),line("教訓",t.so)];
+  if(t.k==="ask")return[line("想問",t.so)];if(t.k==="death")return[line("死因",t.because||"－"),line("記住",t.so||"－")];
+  return[t.look&&line("看到",t.look),t.recall&&line("想起",t.recall),line(t.k==="watch"?"如果能按":"想法",why(t)),t.lesson&&line(`檢討 #${t.last}`,t.lesson),t.note&&line("筆記",t.note)].filter(Boolean);
+}
+function think(th){
+  shownTh=th;const box=$("mindbox"),out=[];document.querySelectorAll("#tab button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===tab));
+  $("mindn").textContent="";$("corenote").textContent=I.thinker?"越滿＝越有把握":"粒子比例＝機率";
+  if(!I.thinker){box.replaceChildren(el("div","sub","這場遊戲的交易員只會做選擇，不會寫想法"));return}
+  if(tab==="now"){
+    const l=known().reverse(),t=l[0];$("mindn").textContent=t?`第 ${t.d} 天 第 ${t.b} 拍想的`:"";
+    if(!t)out.push(el("div","sub","它還沒開始想"));
+    else{
+      const[chip,c]=chipOf(t),e=el("div","now",el("div","tl",chip,...tags(t.conf!=null&&`把握 ${t.conf}%`,t.next&&`${t.next} 拍後再看`,t.k==="review"&&`#${t.last}`)));e.style.setProperty("--c",c);
+      if(["flat","hold"].includes(t.k)){if(t.look)e.append(line("看到",t.look));if(t.recall)e.append(line("想起",t.recall));e.append(el("p","say",why(t)));if(t.lesson)e.append(line(`檢討 #${t.last}`,t.lesson));if(t.note)e.append(line("筆記",t.note))}else e.append(...thoughtLines(t));
+      out.push(e);
+      for(const x of l.slice(1,40)){const[k,c2]=chipOf(x),q=el("div","th",el("div","tl",k,...tags(`第 ${x.d} 天 ${x.b} 拍`,x.conf!=null&&`把握 ${x.conf}%`,x.k==="review"&&`#${x.last}`)),...(x.act?[el("p","",why(x)),...(x.lesson?[line(`檢討 #${x.last}`,x.lesson)]:[])]:thoughtLines(x)));q.style.setProperty("--c",c2);out.push(q)}
+    }
+  }else if(tab==="review"){
+    const l=DONE.slice(-30).reverse();$("mindn").textContent=l.length?`最近 ${l.length} 筆，點一下回到當時`:"";
+    if(!l.length)out.push(el("div","sub","還沒有完成的交易"));
+    for(const t of l){const chip=el("span","chip",arrow(t)),r=el("b","m",sg(t.r)+"R"),q=el("button","th",el("div","tl",...tags("#"+t.n),chip,r,...tags(how(t),`抱 ${t.held} 拍`)),line("進場",why(t)));chip.style.setProperty("--c",side(t));r.style.color=t.r<0?C.loss:C.win;q.style.setProperty("--c",t.r<0?C.loss:C.win);
+      const v=D>t.out[0]&&t.review;if(v)q.append(line("做對",v.right||"－"),line("做錯",v.wrong||"－"),line("教訓",v.lesson));else if(t.lesson&&KEY[T]>t.kz)q.append(line("檢討",t.lesson));q.onclick=()=>jump(t);out.push(q)}
+  }else{
+    const now=KEY[T],log=I.rule_log.filter(x=>key(x.at)<=now),on=atEnd()?I.rules_now:log.findLast(x=>x.passed)?.rules||[],dead=I.deaths.filter(x=>key(x.at)<=now);
+    $("mindn").textContent=`考過 ${log.filter(x=>x.passed).length}／${log.length} 次`;
+    if(!on.length)out.push(el("div","sub","還沒有鐵律。每天收盤後它會自己寫，考贏舊的才換上"));
+    on.forEach((x,i)=>out.push(el("div","rule",el("b","",String(i+1)),el("p","",why(x)))));
+    if(dead.length){out.push(el("h3","","死過的教訓"));for(const x of dead){const q=el("div","th",el("div","tl",`第 ${x.at[0]} 天，賠光 ${num(x.cap)}`),el("p","",x.lesson||"－"));q.style.setProperty("--c",C.loss);out.push(q)}}
+    if(log.length)out.push(el("h3","","每晚的考試"));
+    for(const x of log.slice().reverse()){const q=el("div","th",el("div","tl",...tags(`第 ${x.at[0]} 天`),el("b","",x.passed?"✓ 考過，換上":"✕ 沒過，維持舊的"),...tags(`新 ${sg(x.new)}R／舊 ${sg(x.old)}R，${x.n} 題`)),el("p","",x.why));q.style.setProperty("--c",x.passed?C.win:C.wait);out.push(q)}
+  }
+  box.replaceChildren(...out);box.scrollTop=0;
 }
 
 // ── 外援通訊 ──
@@ -376,7 +432,7 @@ function mainChart(t){
   const every=mode==="15"?count?0:240:Math.max(10,Math.round(110/st/10)*10),used=[],tag=(j,day)=>{const x=xs(j),r=R[K[j].z];if(x<26||x>pw-40||used.some(u=>Math.abs(u-x)<70))return;used.push(x);if(day)seg(g,x,4,x,H-foot,C.dim,1,[3,4]);txt(g,day?`第 ${r.d} 天`:r.b+" 拍",x,H-7,day?C.ink:C.ink2,"center")};
   K.forEach((k,j)=>{if(j&&R[K[j-1].z].d!==R[k.z].d)tag(j,true)});if(every)K.forEach((k,j)=>{if(R[k.z].b%every===0)tag(j)});
   if(hover){const j=clamp(Math.floor(hover/st),0,K.length-1),k=K[j],r=R[k.z],x=xs(j);seg(g,x,0,x,H-foot,C.ink2,1,[2,3]);
-    const s=`第${r.d}天 ${r.b}拍　開 ${num(k.o)} 高 ${num(k.h)} 低 ${num(k.l)} 收 ${num(k.c)}`,q=r.m==="flat"?`做多 ${pc(r.p[0])}　等待 ${pc(r.p[2])}　做空 ${pc(r.p[1])}`:r.m==="hold"?`續抱 ${pc(r.p[0])}　平倉 ${pc(r.p[1])}`:"沒有判斷",w=Math.max(g.measureText(s).width,g.measureText(q).width+140)+16,bx=clamp(x-w/2,2,Math.max(2,pw-w-2));
+    const best=Math.max(...r.p,0),s=`第${r.d}天 ${r.b}拍　開 ${num(k.o)} 高 ${num(k.h)} 低 ${num(k.l)} 收 ${num(k.c)}`,q=I.thinker?r.m?`${(r.m==="flat"?["按多","按空","等待"]:["續抱","平倉"])[r.p.indexOf(best)]}，把握 ${pc(best)}`:"這一拍沒有看盤":r.m==="flat"?`做多 ${pc(r.p[0])}　等待 ${pc(r.p[2])}　做空 ${pc(r.p[1])}`:r.m==="hold"?`續抱 ${pc(r.p[0])}　平倉 ${pc(r.p[1])}`:"沒有判斷",w=Math.max(g.measureText(s).width,g.measureText(q).width+140)+16,bx=clamp(x-w/2,2,Math.max(2,pw-w-2));
     g.fillStyle="#0f151df2";round(g,bx,ph-42,w,40);g.fill();g.strokeStyle="#3a4757";g.lineWidth=1;g.stroke();txt(g,s,bx+8,ph-30,C.ink);txt(g,`${q}　帳戶 ${num(r.e)}`,bx+8,ph-13)}
 }
 
@@ -384,13 +440,13 @@ function mainChart(t){
 const GA=Math.PI*(3-Math.sqrt(5)),PT=Array.from({length:1000},(_,i)=>{const y=1-2*(i+.5)/1000,q=Math.sqrt(1-y*y);return[Math.cos(i*GA)*q,y,Math.sin(i*GA)*q]});let sp=null;const DOTS={};
 function sprite(c){if(!DOTS[c]){const e=DOTS[c]=document.createElement("canvas");e.width=e.height=16;const g=e.getContext("2d");g.fillStyle=c;g.arc(8,8,7.5,0,7);g.fill()}return DOTS[c]}
 function core(t){
-  const f=fit("core");if(!f)return;const[g,W,H]=f,r=V.r,hold=r.m==="hold",aim=hold?[r.p[1],r.p[0],0]:r.m==="flat"?[r.p[0],r.p[2],r.p[1]]:[0,1,0];sp=sp?sp.map((v,i)=>v+(aim[i]-v)*.1):aim;
+  const f=fit("core");if(!f)return;const[g,W,H]=f,r=V.r.say,hold=r.m==="hold",aim=hold?[r.p[1],r.p[0],I.thinker?1-r.p[0]-r.p[1]:0]:r.m==="flat"?[r.p[0],I.thinker?1-r.p[0]-r.p[1]:r.p[2],r.p[1]]:[0,1,0];sp=sp?sp.map((v,i)=>v+(aim[i]-v)*.1):aim;
   const rad=Math.min(W,H)/2-21,cx=W/2,cy=H/2,th=t*.00035,ct=Math.cos(th),st=Math.sin(th),ca=Math.cos(.3),sa=Math.sin(.3),n1=sp[0]*1000,n2=1000-sp[2]*1000,cols=hold&&V.open?[C.close,side(V.open),C.wait]:[C.up,C.wait,C.down],top=Math.max(...sp);if(rad<20)return;
   for(let i=0;i<72;i++){const a=i/72*6.2832-1.5708,on=i/72<=top,o=rad+(i%6?14:18);seg(g,cx+Math.cos(a)*(rad+10),cy+Math.sin(a)*(rad+10),cx+Math.cos(a)*o,cy+Math.sin(a)*o,on?C.ink:C.dim,on?1.6:1)}
   const k0=rad/106,pic=cols.map(sprite);PT.forEach(([x,y,z],i)=>{const a=x*ct-z*st,b=x*st+z*ct,yy=y*ca-b*sa,zz=(y*sa+b*ca+1)/2,k=i<n1?0:i<n2?1:2,hot=cols[k]!==C.wait,rr=rad*(hot?1+.05*Math.sin(t*.005+i*.9):.97);g.globalAlpha=(.12+.88*zz)*(hot?1:.75);const d=Math.max(.6,(hot?1.5:1.05)*(.6+zz)*Math.max(.75,k0));g.drawImage(pic[k],cx+a*rr-d,cy-yy*rr-d,d*2,d*2)});g.globalAlpha=1;
 }
 
-// 06 帳戶曲線
+// 07 帳戶曲線
 function curve(){
   const f=fit("curve");if(!f)return;const[g,W,H]=f,pw=W-54,ph=H-18,end=curveAt(V.now),m=Math.floor(end),n=clamp(Math.round(pw),2,m+2),ix=j=>Math.round(j/(n-1)*(m+1)),val=i=>i>m?V.r.e:CV[i],E=Array.from({length:n},(_,j)=>val(ix(j)));
   let lo=Math.min(...E),hi=Math.max(...E,I.start);const pad=(hi-lo)*.12||1;lo-=pad;hi+=pad*1.6;const X=j=>j/(n-1)*(pw-8),Y=v=>(hi-v)/(hi-lo)*ph;
@@ -403,7 +459,7 @@ function curve(){
   SPOT.curve=[...Array.from({length:n},(_,j)=>[X(j)-pw/n,0,X(j)+pw/n,ph,`帳戶 ${num(E[j],0)}`]),...spots];
 }
 
-// 08 戰績分佈：一塊一筆；最新一筆從上面掉下來
+// 09 戰績分佈：一塊一筆；最新一筆從上面掉下來
 let fall=0,fresh=null,clock=0;
 function dist(t){
   const f=fit("dist");if(!f)return;const[g,W,H]=f,B=18,s=W/B,by=H-18,room=by-16,bin=r=>clamp(Math.floor((r+1.25)/.25),0,B-1),bins=Array.from({length:B},()=>[[],[]]),last=DONE[DONE.length-1];
@@ -417,7 +473,7 @@ function dist(t){
   txt(g,"← 賠",z-6,6,C.ink2,"right","11px");txt(g,"賺 →",z+6,6,C.ink2,"left","11px");txt(g,`平均 ${sg(a)}R`,W-1,6,C.ink,"right","600 12px");seg(g,(a+1.25)/.25*s,by-3,(a+1.25)/.25*s,by+5,C.gold,3);if(unit>1)txt(g,`一塊＝${unit} 筆`,W-1,22,C.ink2,"right","11px");SPOT.dist=spots;
 }
 
-// 07 停損防線：每筆交易從同一點出發，撞到紅線就出場
+// 08 停損防線：每筆交易從同一點出發，撞到紅線就出場
 let lines=[],sheet=document.createElement("canvas"),sheetId="";
 function trace(q,end){                           // 把一筆交易換成「抱了幾根、賺賠幾 R」的折線
   const d=Math.abs(q.entry-q.stop)||1,o=[[0,0]];for(let i=q.a;i<Math.min(q.z,end+1);i++)o.push([i-q.a+1,(R[i].c-q.entry)*q.s/d]);if(q.z<=end)o.push([q.z-q.a+1,q.r]);return o;
@@ -450,7 +506,7 @@ function stops(){
   $("stops").replaceChildren(el("div","h",el("span","","停損"),el("span","","撞到停損線的比例"),el("span"),el("span","","平均")),...Object.entries(STOP).map(([k,s])=>{const a=DONE.filter(t=>t.stop_kind===k),p=a.length?a.filter(t=>t.end===HIT).length/a.length:0,u=el("u");u.style.cssText=`left:0;width:${p*100}%`;u.style.setProperty("--c",C.loss);const e=el("div","",el("span","",s),el("div","bar",u),el("span","",a.length?pc(p):"－"),el("span","dim",a.length?sg(avg(a))+"R":""));e.title=`停損距離「${s}」：${a.length} 筆，${pc(p)} 撞到停損，平均 ${sg(avg(a))}R`;return e}));
 }
 
-// 09 把握與勝率
+// 09 把握與勝率（和戰績分佈共用一格）
 function calib(){
   const f=fit("calib");if(!f)return;const[g,W,H]=f,x0=30,pw=W-x0-2,ph=H-32,top=.8,Y=v=>10+(1-Math.min(v,top)/top)*(ph-14),bins=[[0,.4],[.4,.5],[.5,.6],[.6,.7],[.7,1.01]],o=winr(DONE),spots=[],pts=[],groups=bins.map(([a,b])=>DONE.filter(q=>q.prob>=a&&q.prob<b)),most=Math.max(60,...groups.map(s=>s.length));
   for(const v of[0,.2,.4,.6,.8]){seg(g,x0,Y(v),W,Y(v),C.grid);txt(g,pc(v),x0-4,Y(v),C.ink2,"right","11px")}seg(g,x0,Y(o),W,Y(o),C.ink2,1.2,[5,4]);
@@ -480,6 +536,9 @@ const fail=e=>{trouble="讀不到資料："+e.message;if(V)ticker();else{$("tick
 const seek=i=>{play=0;T=clamp(i,0,R.length-1);controls();derive(true)};
 $("mode").onclick=e=>{const b=e.target.closest("button");if(b){mode=b.dataset.m;controls()}};
 $("count").onclick=e=>{const b=e.target.closest("button");if(b){count=+b.dataset.n;controls()}};
+$("tab").onclick=e=>{const b=e.target.closest("button");if(b&&V){tab=b.dataset.t;think(lastThought())}};
+$("half").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.h)};
+function show(h){for(const id of["dist","calib"])$(id).hidden=id!==h;$("distkey").hidden=h!=="dist";document.querySelectorAll("#half button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.h===h));dirty=true}show("dist");
 $("speed").onclick=e=>{const b=e.target.closest("button");if(!b)return;play=+b.dataset.s;acc=0;controls();hud()};
 $("live").onclick=()=>{chosen=0;play=API?"live":0;controls();go(key([I.day,9999])).catch(fail)};
 $("day").onchange=e=>{const d=+e.target.value;play=0;chosen=0;controls();e.target.blur();go(key([d,count?240:9999])).catch(fail)};
@@ -497,7 +556,7 @@ for(const id of["curve","dist","calib","stop"]){const c=$(id),find=e=>{const r=c
 $("link").onclick=()=>{$("url").value=API;$("bad").textContent="";$("unlink").hidden=!API;$("dialog").showModal()};
 $("save").onclick=e=>{const u=$("url").value.trim();if(!VALID.test(u)){e.preventDefault();$("bad").textContent="網址格式不對，應該是 https://script.google.com/macros/s/…/exec";return}memory.set("api",u);location.reload()};
 $("unlink").onclick=()=>{memory.set("api","");location.reload()};
-$("game").onchange=e=>{GAME=e.target.value;memory.set("game",GAME);gen++;ticket++;days.clear();V=null;I=null;chosen=0;pick=null;play="live";controls();refresh(true).catch(fail)};
+$("game").onchange=e=>{GAME=e.target.value;memory.set("game",GAME);gen++;ticket++;days.clear();TH.clear();V=null;I=null;chosen=0;pick=null;play="live";controls();refresh(true).catch(fail)};
 async function games(){
   const list=await get("games");if(!list.length)throw Error("還沒有任何遊戲的資料，請先用新版筆記本跑一段時間");
   if(!list.includes(GAME))GAME=list[0];
