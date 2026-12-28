@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>秤一號｜交易行為</title>
+<style>
+:root{color-scheme:dark;--line:#1d2733;--soft:#121a24;--ink:#e9eef4;--ink2:#8f9bab;--up:#338ced;--down:#e76624;--win:#23c04a;--loss:#e5484d;--gold:#fbb315;--mono:"Cascadia Mono","JetBrains Mono",Consolas,ui-monospace,"Microsoft JhengHei","PingFang TC",monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:#06080c;font:13px/1.5 "Microsoft JhengHei","PingFang TC",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow:hidden}
+#app{height:100vh;height:100dvh;display:grid;gap:8px;padding:8px;grid-template-rows:auto minmax(0,1.5fr) minmax(0,1fr)}
+.row{display:grid;gap:8px;min-width:0;min-height:0}
+#r1{grid-template-columns:minmax(0,1fr) auto}#r2{grid-template-columns:minmax(0,3fr) minmax(300px,1.1fr)}#r3{grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1.1fr)}
+.p{display:flex;flex-direction:column;min-width:0;min-height:0;padding:8px 11px 9px;background:linear-gradient(#0d131b,#0a0e14);border:1px solid var(--line)}
+.p>header{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:24px;margin-bottom:5px}
+h1{font-size:15px;margin:0}h2{font-size:13px;margin:0;font-weight:600;white-space:nowrap}
+.top{flex-direction:row;align-items:center;gap:8px 18px;flex-wrap:wrap}.sub{color:var(--ink2);font-size:12px}.push{margin-left:auto}
+.kv{display:flex;align-items:baseline;gap:6px;white-space:nowrap}.kv b{font:600 17px/1.2 var(--mono)}
+button,select,input{font:inherit;color:inherit}
+button,select{font-size:12px;color:var(--ink2);background:#0f151d;border:1px solid var(--line);padding:0 9px;height:26px;cursor:pointer;white-space:nowrap}
+select{color:var(--ink);padding:0 3px}button:hover{color:var(--ink);border-color:#3a4757}button[aria-pressed=true]{background:var(--ink);color:#05080c;border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--up);outline-offset:1px}.seg{display:inline-flex}.seg button+button{border-left:0}
+.box{flex:1;position:relative;min-height:0}canvas{position:absolute;inset:0;width:100%;height:100%}#main,#curve{cursor:pointer}
+.key{display:inline-flex;flex-wrap:wrap;gap:2px 10px;color:var(--ink2);font-size:12px}.key b{font-weight:400;white-space:nowrap}.key b::before{content:"";display:inline-block;width:9px;height:9px;margin-right:4px;background:var(--c)}.key b.ln::before{height:2px;vertical-align:4px;width:14px}
+#scrub{flex:none;width:100%;height:14px;margin:4px 0 0;accent-color:var(--gold);cursor:pointer}
+.scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#2a3543 transparent}
+#say{flex:none;border-left:4px solid var(--c,var(--line));background:#0f151d;padding:7px 10px;font-size:14px;margin-bottom:9px}#say small{display:block;color:var(--ink2);font-size:12px}
+.force{display:grid;grid-template-columns:34px minmax(0,1fr) 46px;gap:1px 8px;align-items:center;margin-bottom:8px}.force span{font:12px var(--mono);text-align:right}
+.bar{height:13px;background:#141c27;position:relative}.bar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--ink2)}.bar u{position:absolute;top:0;bottom:0;background:var(--c)}
+.force small{grid-column:2/4;color:var(--ink2);font-size:12px;line-height:1.3}
+table{border-collapse:collapse;width:100%;font:12px/1.35 var(--mono)}th{position:sticky;top:0;background:#0b1017;color:var(--ink2);font-weight:400}th,td{padding:3px 5px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child,.l{text-align:left!important}
+#log tr[data-t]{cursor:pointer}#log tr[data-t]:hover,#log tr.on{background:#172130}
+#exam td:first-child,#habit td:first-child{white-space:normal}#exam td,#exam th,#habit td,#habit th{padding-inline:3px}
+.chip{display:inline-block;min-width:36px;text-align:center;background:var(--c);color:#05080c;font-weight:600}
+.count{display:grid;grid-template-columns:32px minmax(0,1fr) 46px;gap:3px 8px;align-items:center;font-size:12px;margin-bottom:6px}.count i{display:block;height:9px;background:#5c7290}.count span{font-family:var(--mono);text-align:right}
+p{margin:0 0 6px}
+#wait{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:12px;background:#06080cee;text-align:center;padding:20px}#wait b{font-size:19px}progress{width:min(420px,80vw);accent-color:var(--gold)}
+#tip{position:fixed;z-index:9;pointer-events:none;background:#0f151d;border:1px solid #3a4757;padding:4px 9px;font:12px/1.5 var(--mono);white-space:pre}
+dialog{color:var(--ink);background:#0b0f15;border:1px solid #3a4757;padding:16px 18px;width:min(560px,92vw)}dialog::backdrop{background:#000a}dialog input{width:100%;padding:7px 10px;border:1px solid var(--line);background:#06080c;margin-bottom:8px}#bad{color:var(--loss);min-height:1.5em}
+@media(max-width:1080px),(max-height:560px){body{overflow:auto}#app{height:auto;display:block}.row{margin-bottom:8px}#app .row{grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr))}#r2 .p{height:480px}#r3 .p{height:340px}}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="row" id="r1">
+  <section class="p top" aria-label="狀態"><h1 id="name">秤一號</h1><select id="game" aria-label="選擇遊戲" hidden></select><span class="kv"><span class="sub">時間</span><b id="clock"></b></span><span class="kv"><span class="sub">倉位</span><b id="pos"></b></span><span class="kv"><span class="sub">帳戶</span><b id="eq"></b></span><span class="sub" id="state" role="status"></span></section>
+  <nav class="p top" aria-label="播放與設定"><button id="prev">◀ 上個動作</button><button id="next">下個動作 ▶</button><div class="seg" id="speed" role="group" aria-label="播放速度"><button data-s="0">暫停</button><button data-s="4">慢</button><button data-s="24">快</button></div><button id="last">到最後</button><button id="link">連接</button></nav>
+</div>
+<div class="row" id="r2">
+  <section class="p"><header><h2>買賣與倉位</h2><div class="seg" id="span" role="group" aria-label="看多長"><button data-n="72">3 天</button><button data-n="168">7 天</button><button data-n="720">30 天</button></div><span class="key push"><b style="--c:var(--up)">買／做多</b><b style="--c:var(--down)">賣／做空</b><b class="ln" style="--c:var(--gold)">想要的倉位</b><b style="--c:#4b4324">摩擦範圍</b></span></header>
+    <div class="box"><canvas id="main" tabindex="0" role="img" aria-label="上面是 K 線與買賣，下面是倉位。左右方向鍵一小時一小時移動。"></canvas></div><input type="range" id="scrub" min="0" aria-label="整段時間"></section>
+  <section class="p"><header><h2>這一刻為什麼</h2><span class="sub push">往右推多，往左推空</span></header><div id="say"></div><div class="scroll" id="forces"></div></section>
+</div>
+<div class="row" id="r3">
+  <section class="p"><header><h2>交易紀錄</h2><div class="seg" id="tab" role="group" aria-label="看動作或整趟"><button data-t="act">每個動作</button><button data-t="trip">每一趟</button></div><span class="sub push" id="logn"></span></header><div class="scroll"><table id="log"></table></div></section>
+  <section class="p"><header><h2>帳戶</h2><span class="key push"><b class="ln" style="--c:var(--ink)">秤一號</b><b class="ln" style="--c:#a07be0">一直做多</b></span></header><div class="box"><canvas id="curve" role="img" aria-label="帳戶變化，點一下可以跳到那一天"></canvas></div></section>
+  <section class="p"><header><h2>加倉減倉的習慣</h2></header><div class="scroll" id="habit"></div></section>
+  <section class="p"><header><h2>考試成績</h2><span class="sub push" id="pass"></span></header><div class="scroll" id="exam"></div></section>
+</div>
+</div>
+<div id="wait"><b id="waith">讀取中</b><progress id="bar" max="1" hidden></progress><span class="sub" id="waitp"></span><button id="link2">連接我的遊戲</button></div>
+<div id="tip" hidden></div>
+<dialog id="dialog" aria-labelledby="dt"><form method="dialog"><h2 id="dt">連接我的遊戲</h2><p class="sub">貼上 Apps Script 部署後的網址，結尾是 /exec。網址只會存在這個瀏覽器。</p><input id="url" type="url" autocomplete="off" aria-label="Apps Script 網址" placeholder="https://script.google.com/macros/s/…/exec"><p id="bad" role="alert"></p><button id="save" value="save">儲存</button> <button value="no" formnovalidate>取消</button></form></dialog>
+<!--LOCAL-->
+<script>
+"use strict";
+// 秤一號的面板。資料來源：Apps Script（和 index.html 共用同一個網址），或是直接包在檔案裡的 window.LOCAL
+const VALID=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/,L=window.LOCAL;
+const memory={get:k=>{try{return localStorage.getItem(k)||""}catch{return""}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+let API=memory.get("api"),GAME=memory.get("game");if(!VALID.test(API))API="";
+const C={ink:"#e9eef4",ink2:"#8f9bab",dim:"#2a3543",grid:"#18212c",up:"#338ced",down:"#e76624",win:"#23c04a",loss:"#e5484d",gold:"#fbb315",base:"#a07be0"},F='"Cascadia Mono",Consolas,"Microsoft JhengHei",monospace';
+const ACT=["不動","開倉","加倉","減倉","平倉","反手"],$=id=>document.getElementById(id);
+const el=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids);return e};
+const num=(v,d=0)=>v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}),sg=(v,d=1)=>{const s=num(Math.abs(v),d);return(/[1-9]/.test(s)?v>0?"+":"−":"")+s};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),when=t=>`第 ${Math.floor(t/24)+1} 天 ${t%24} 時`,pct=v=>sg(v*100)+"%",hue=v=>v>0?C.up:v<0?C.down:C.ink2;
+const side=v=>Math.abs(v)<.01?"空手":(v>0?"多 ":"空 ")+num(Math.abs(v)*100,1)+"%";
+// 每一列：開 高 低 收｜4 想要的倉位 5 實際倉位 6 摩擦｜7–11 五股力｜12–16 信任度｜17 動作 18 帳戶
+
+let I=null,T=0,SPAN=72,play=0,tab="act",dirty=true,hover=null,geo=null,jump=0;const CH=new Map(),busy=new Map();
+async function get(file){
+  if(L)return file==="index"?L.index:L.chunks[file-1];
+  const r=await fetch(API+"?"+new URLSearchParams({game:GAME,file}));if(!r.ok)throw Error("HTTP "+r.status);
+  const x=await r.json().catch(()=>{throw Error("回傳的不是資料，請確認部署時「誰可以存取」選了「所有人」")});if(x.error)throw Error(x.error);return x;
+}
+function load(c){if(c<0||c>=I.chunks||CH.has(c))return Promise.resolve();if(!busy.has(c))busy.set(c,get(String(c+1)).then(x=>{CH.set(c,x.rows);dirty=true}).finally(()=>busy.delete(c)));return busy.get(c)}
+const row=t=>t<0?undefined:CH.get(Math.floor(t/I.chunk))?.[t%I.chunk];
+async function go(t){                             // 跳到某一小時；前一塊也要，往回看才接得上
+  t=clamp(Math.round(t),0,I.hours-1);const mine=++jump,c=Math.floor(t/I.chunk);
+  try{await Promise.all([load(c),load(c-1)]);if(mine===jump){T=t;dirty=true}}catch(e){note("讀不到資料："+e.message)}
+}
+const note=s=>{$("state").textContent=s};
+async function act(dir){                          // 找前一個或下一個動作
+  play=0;buttons();for(let t=T+dir;t>=0&&t<I.hours;t+=dir){if(!row(t)){try{await load(Math.floor(t/I.chunk))}catch(e){return note("讀不到資料："+e.message)}}if(row(t)[17])return go(t)}
+}
+function cause(t){                                // 從上一個動作到現在，哪一股力往這個方向推最多
+  const r=row(t),p=row(t-1);if(!p)return"";let a=t-1;while(row(a-1)&&!row(a)[17]&&t-a<240)a--;
+  const b=row(a),d=Math.sign(r[5]-p[5]),g=I.weights.map((n,i)=>[n,(r[7+i]-b[7+i])*d]).sort((x,y)=>y[1]-x[1])[0];
+  return g[1]>.005?`${g[0]}往${d>0?"多":"空"}推`:"波動改變，調整大小";
+}
+
+// ── 畫面 ──
+function now(){
+  const r=row(T),p=row(T-1);if(!r)return;const goal=r[4],pos=r[5],band=r[6],was=p?p[5]:0,gap=goal-was,a=r[17];
+  $("clock").textContent=when(T);$("pos").textContent=side(pos);$("pos").style.color=Math.abs(pos)<.01?C.ink2:hue(pos);
+  $("eq").textContent=num(r[18]);$("eq").style.color=r[18]>=I.start?C.win:C.loss;$("scrub").value=T;
+  const s=$("say");s.style.setProperty("--c",a?hue(pos-was):C.dim);
+  s.replaceChildren(a?`${ACT[a]}：${side(was)} → ${side(pos)}`:Math.abs(pos-was)>.0005?`微調：${side(was)} → ${side(pos)}`:`不動，維持${side(pos)}`,
+    el("small","",`想要 ${side(goal)}，和手上差 ${num(Math.abs(gap)*100,1)}%，摩擦 ${num(band*100,1)}%。`+(Math.abs(gap)>band?"差得夠多，所以動，動到摩擦範圍的邊緣為止。":Math.abs(pos-was)>.0005?"倉位是好幾個模型的平均，其中幾個先動了，所以只調一點。":"差得不夠多，付手續費不划算。")),a?el("small","","主因："+cause(T)):"");
+  const top=Math.max(.3,...r.slice(7,12).map(Math.abs));
+  $("forces").replaceChildren(...I.weights.map((n,i)=>{const v=r[7+i],u=el("u"),w=Math.abs(v)/top*50,old=row(T-24)?.[7+i],b=el("div","bar",u);u.style.cssText=`left:${v<0?50-w:50}%;width:${w}%;--c:${hue(v)}`;
+    return el("div","force",n,b,el("span","",sg(v,2)),el("small","",`信任 ${num(r[12+i]*100)}%`+(old===undefined?"":`，比一天前${Math.abs(v-old)<.01?"差不多":(v>old?"更偏多 ":"更偏空 ")+num(Math.abs(v-old),2)}`)))}));
+}
+function log(){
+  const head=(...h)=>el("thead","",el("tr","",...h.map(x=>el("th","",x)))),body=el("tbody");
+  if(tab==="act"){let n=0;for(let t=T;t>=0&&n<60;t--){const r=row(t);if(!r)break;if(!r[17])continue;n++;const was=row(t-1)?.[5]??0,c=el("span","chip",ACT[r[17]]);c.style.setProperty("--c",hue(r[5]-was));const w=el("td","l",cause(t)),tr=el("tr",t===T?"on":"",el("td","",when(t)),el("td","",c),el("td","",`${side(was)} → ${side(r[5])}`),w);tr.dataset.t=t;body.append(tr)}
+    $("log").replaceChildren(head("時間","動作","倉位","主因"),body);$("logn").textContent=I.behave?`共 ${num(ACT.slice(1).reduce((s,k)=>s+I.behave.count[k],0))} 個動作`:""}
+  else{const list=I.trips.filter(x=>x[0]<=T).slice(-80).reverse();for(const x of list){const done=x[1]!==null&&x[1]<=T,c=el("span","chip",x[2]>0?"多":"空"),m=el("td","",done?sg(x[6],2)+"%":"還沒結束");c.style.setProperty("--c",hue(x[2]));if(done)m.style.color=x[6]>0?C.win:C.loss;const tr=el("tr",!done?"on":"",el("td","",when(x[0])),el("td","",c),el("td","",num(((done?x[1]:T)-x[0]))+" 時"),el("td","",done?num(x[3]*100,1)+"%":"—"),el("td","",done?`${x[4]}／${x[5]}`:"—"),m);tr.dataset.t=x[0];body.append(tr)}
+    $("log").replaceChildren(head("進場","方向","抱多久","最大倉位","加／減","對帳戶"),body);$("logn").textContent=`共 ${I.trips.length} 趟`}
+}
+function habit(){
+  const b=I.behave;if(!b)return;const most=Math.max(...ACT.slice(1).map(k=>b.count[k])),count=el("div","count");
+  for(const k of ACT.slice(1)){const i=el("i");i.style.width=Math.max(1,b.count[k]/most*100)+"%";count.append(k,i,el("span","",num(b.count[k])))}
+  const t=el("table","",el("thead","",el("tr","",...["進場後怎麼做","夏普","年報酬","平均倉位"].map(x=>el("th","",x)))),el("tbody","",...b.sizing.map(x=>el("tr","",el("td","",x[0]),el("td","",sg(x[1],2)),el("td","",sg(x[2])+"%"),el("td","",num(x[3]*100)+"%")))));
+  $("habit").replaceChildren(count,el("p","sub",`加倉時，${num(b.add_win)} 次已經賺錢，${num(b.add_lose)} 次正在賠錢。加倉後 24 小時平均 ${sg(b.after.加倉)} 個萬分點，減倉後 ${sg(b.after.減倉)}（未扣成本）。`),t,el("p","sub","方向都一樣，只比較大小怎麼調。"));
+}
+function exam(){
+  const x=I.exam;if(!x){$("pass").textContent="";$("exam").replaceChildren(el("p","sub","還在考，考完會出現在這裡。"));return}
+  $("pass").textContent=x.passed?"✓ 過關":"✕ 沒過";
+  $("exam").replaceChildren(el("table","",el("thead","",el("tr","",...["","夏普","年報酬","最大回撤"].map(h=>el("th","",h)))),el("tbody","",...x.rows.map(r=>el("tr","",el("td","",r[0]),el("td","",sg(r[1],2)),el("td","",sg(r[3])+"%"),el("td","",sg(-Math.abs(r[4]))+"%"))))),
+    el("p","sub",`純運氣練 ${x.tries} 次，95% 在 ${sg(x.line95,2)} 以下。成本加倍 ${sg(x.fragile.double,2)}，晚一小時動作 ${sg(x.fragile.late1,2)}，拿掉最賺十天 ${sg(x.fragile.best10,2)}。`));
+}
+function fit(id){const c=$(id),w=c.clientWidth,h=c.clientHeight,k=Math.min(devicePixelRatio||1,2.5);if(w<40||h<40)return null;if(c.width!==Math.round(w*k)||c.height!==Math.round(h*k)){c.width=Math.round(w*k);c.height=Math.round(h*k)}const g=c.getContext("2d");g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,w,h);g.font="12px "+F;g.textBaseline="middle";return[g,w,h]}
+const txt=(g,s,x,y,c=C.ink2,a="left")=>{g.fillStyle=c;g.textAlign=a;g.fillText(s,x,y)},seg=(g,a,b,c,d,col,w=1,dash=[])=>{g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash);g.stroke();g.setLineDash([])};
+function ticks(lo,hi,n){const raw=(hi-lo)/n;if(!(raw>0))return[];const p=10**Math.floor(Math.log10(raw)),s=[1,2,5,10].find(x=>x*p>=raw)*p,o=[];for(let v=Math.ceil(lo/s)*s;v<=hi;v+=s)o.push(v);return o}
+function chart(){
+  const f=fit("main");if(!f)return;const[g,W,H]=f,pw=W-58,foot=18,mid=Math.round((H-foot)*.6),K=[];for(let t=Math.max(0,T-SPAN+1);t<=T;t++){const r=row(t);if(r)K.push([t,r])}if(!K.length)return;
+  const st=(pw-14)/SPAN,X=j=>(j+.5)*st;geo={st,first:K[0][0],n:K.length};let lo=1e9,hi=-1e9;for(const[,r]of K){lo=Math.min(lo,r[2]);hi=Math.max(hi,r[1])}const m=(hi-lo)*.13||1;lo-=m;hi+=m;const Y=v=>4+(hi-v)/(hi-lo)*(mid-14);
+  for(const v of ticks(lo,hi,5)){seg(g,0,Y(v),pw,Y(v),C.grid);txt(g,num(v),pw+6,Y(v))}
+  const gap=SPAN>200?168:24;K.forEach(([t],j)=>{if(t%gap===0){seg(g,X(j),0,X(j),H-foot,C.grid);if(X(j)>28&&X(j)<pw-28)txt(g,`第 ${t/24+1} 天`,X(j),H-7,C.ink2,"center")}});
+  const bw=clamp(st*.62,1,11);K.forEach(([,r],j)=>{const x=X(j),up=r[3]>=r[0];g.strokeStyle=g.fillStyle=up?"#a9b8c8":"#59687a";g.lineWidth=1;g.beginPath();g.moveTo(x,Y(r[1]));g.lineTo(x,Y(r[2]));g.stroke();g.fillRect(x-bw/2,Y(Math.max(r[0],r[3])),bw,Math.max(1,Math.abs(Y(r[0])-Y(r[3]))))});
+  // 買在下面朝上，賣在上面朝下；三角形越大，動得越多
+  let lastx=-99;K.forEach(([t,r],j)=>{if(!r[17])return;const d=r[5]-(row(t-1)?.[5]??0),s=Math.sign(d),x=X(j),k=clamp(4+Math.abs(d)*60,4.5,12),y=clamp(s>0?Y(r[2])+5:Y(r[1])-5,k*2,mid-k*2);g.beginPath();g.moveTo(x,y);g.lineTo(x-k,y+s*k*1.7);g.lineTo(x+k,y+s*k*1.7);g.closePath();g.fillStyle=hue(d);g.fill();g.strokeStyle="#06080c";g.stroke();
+    if(SPAN<100&&x-lastx>30){lastx=x;txt(g,ACT[r[17]],clamp(x,14,pw-14),clamp(y+s*(k*1.7+8),8,mid-4),C.ink,"center")}});
+  // 倉位：實心是手上的，金線是想要的，暗金色是摩擦範圍
+  const y1=mid+8,y2=H-foot,ym=(y1+y2)/2,top=Math.max(.1,...K.map(([,r])=>Math.max(Math.abs(r[5]),Math.abs(r[4]))))*1.12,P=v=>ym-clamp(v/top,-1,1)*(y2-y1)/2;
+  for(const v of ticks(-top,top,4)){seg(g,0,P(v),pw,P(v),C.grid);txt(g,Math.abs(v)<1e-9?"空手":(v>0?"多":"空")+num(Math.abs(v)*100)+"%",pw+6,P(v))}
+  g.fillStyle="#fbb31533";g.beginPath();K.forEach(([,r],j)=>g.lineTo(X(j),P(r[4]+r[6])));for(let j=K.length-1;j>=0;j--)g.lineTo(X(j),P(K[j][1][4]-K[j][1][6]));g.fill();
+  K.forEach(([,r],j)=>{g.fillStyle=hue(r[5]);g.globalAlpha=.75;g.fillRect(X(j)-st/2,Math.min(ym,P(r[5])),st+.4,Math.abs(P(r[5])-ym))});g.globalAlpha=1;
+  g.beginPath();K.forEach(([,r],j)=>g.lineTo(X(j),P(r[4])));g.strokeStyle=C.gold;g.lineWidth=1.5;g.stroke();seg(g,0,ym,pw,ym,C.ink2);seg(g,0,mid,W,mid,C.dim);
+  const xn=X(K.length-1);seg(g,xn,0,xn,y2,C.ink2,1,[2,3]);if(hover!==null){const j=clamp(Math.floor(hover/st),0,K.length-1);seg(g,X(j),0,X(j),y2,C.ink)}
+}
+function curve(){
+  const f=fit("curve");if(!f)return;const[g,W,H]=f,pw=W-50,ph=H-18,A=I.curve,n=A.length;let lo=1e12,hi=0;for(const x of A){lo=Math.min(lo,...x);hi=Math.max(hi,...x)}const m=(hi-lo)*.06;lo-=m;hi+=m;
+  const X=j=>j/(n-1)*(pw-4),Y=v=>(hi-v)/(hi-lo)*ph;for(const v of ticks(lo,hi,5)){seg(g,0,Y(v),pw,Y(v),C.grid);txt(g,num(v/1000)+"k",pw+5,Y(v))}
+  for(const v of ticks(0,n,clamp(Math.floor(pw/85),1,6)))if(v&&X(v)<pw-24)txt(g,`第 ${v} 天`,X(v),H-7,C.ink2,"center");seg(g,0,Y(I.start),pw,Y(I.start),C.ink2,1,[4,4]);
+  for(const[i,c]of[[1,C.base],[0,C.ink]]){g.beginPath();A.forEach((x,j)=>g.lineTo(X(j),Y(x[i])));g.strokeStyle=c;g.lineWidth=i?1.2:1.8;g.stroke()}
+  const x=X(T/24);seg(g,x,0,x,ph,C.gold,1.5);
+}
+const buttons=()=>{for(const b of $("speed").children)b.setAttribute("aria-pressed",+b.dataset.s===play);for(const b of $("span").children)b.setAttribute("aria-pressed",+b.dataset.n===SPAN);for(const b of $("tab").children)b.setAttribute("aria-pressed",b.dataset.t===tab);dirty=true};
+let prev=0,acc=0;function frame(t){
+  requestAnimationFrame(frame);const dt=Math.min(200,t-prev);prev=t;if(!I?.hours)return;
+  if(play){acc+=dt*play/1000;while(acc>=1){acc--;if(T>=I.hours-1){play=0;buttons();break}if(!row(T+1)){load(Math.floor((T+1)/I.chunk)).catch(e=>note("讀不到資料："+e.message));acc=0;break}T++;dirty=true}}
+  if(dirty){dirty=false;now();log();chart();curve()}
+}
+
+// ── 操作 ──
+$("span").onclick=e=>{const b=e.target.closest("button");if(b){SPAN=+b.dataset.n;buttons()}};$("tab").onclick=e=>{const b=e.target.closest("button");if(b){tab=b.dataset.t;buttons()}};
+$("speed").onclick=e=>{const b=e.target.closest("button");if(b){play=+b.dataset.s;acc=0;if(play&&T>=I.hours-1)go(0);buttons()}};
+$("prev").onclick=()=>act(-1);$("next").onclick=()=>act(1);$("last").onclick=()=>{play=0;buttons();go(I.hours-1)};
+const pickT=t=>{play=0;buttons();go(t)};$("scrub").onchange=e=>pickT(+e.target.value);$("scrub").oninput=e=>{play=0;if(row(+e.target.value))go(+e.target.value);else $("clock").textContent=when(+e.target.value)};
+$("log").onclick=e=>{const r=e.target.closest("tr[data-t]");if(r)pickT(+r.dataset.t)};
+$("curve").onclick=e=>{const c=$("curve");pickT(e.offsetX/(c.clientWidth-54)*(I.curve.length-1)*24)};
+{const c=$("main"),tip=$("tip");c.onpointermove=e=>{if(!geo)return;hover=e.offsetX;const t=geo.first+clamp(Math.floor(hover/geo.st),0,geo.n-1),r=row(t);chart();if(!r)return;tip.hidden=false;tip.textContent=`${when(t)}　收 ${num(r[3],1)}\n${ACT[r[17]]}　手上 ${side(r[5])}　想要 ${side(r[4])}\n`+I.weights.map((n,i)=>`${n} ${sg(r[7+i],2)}`).join("　");tip.style.left=clamp(e.clientX+14,0,innerWidth-tip.offsetWidth-6)+"px";tip.style.top=clamp(e.clientY+14,0,innerHeight-tip.offsetHeight-6)+"px"};
+  c.onpointerleave=()=>{hover=null;tip.hidden=true;dirty=true};c.onclick=e=>{if(geo)pickT(geo.first+clamp(Math.floor(e.offsetX/geo.st),0,geo.n-1))};c.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();pickT(T+d*(e.shiftKey?24:1))}}}
+$("link").onclick=$("link2").onclick=()=>{$("url").value=API;$("dialog").showModal()};
+$("save").onclick=e=>{const u=$("url").value.trim();if(!VALID.test(u)){e.preventDefault();$("bad").textContent="網址格式不對，應該是 https://script.google.com/macros/s/…/exec";return}memory.set("api",u);location.reload()};
+$("game").onchange=e=>{memory.set("game",e.target.value);location.reload()};new ResizeObserver(()=>dirty=true).observe($("app"));
+
+// ── 更新 ──
+function status(){
+  const p=I.progress,age=Date.now()/1000-I.updated,end=p.phase==="全部完成",s=end?"全部完成":p.phase+(p.total>1?` ${p.done}／${p.total}`:""),old=!end&&!L&&age>300;
+  note(old?`${s}・${Math.round(age/60)} 分鐘沒有更新，可能已中斷。再按一次「全部執行」就會接續`:s);
+  const w=!I.hours;$("wait").hidden=!w;if(w){$("waith").textContent=s;$("bar").hidden=false;$("bar").value=p.done/p.total;$("waitp").textContent=old?"超過 5 分鐘沒有更新，可能已中斷。再按一次「全部執行」就會接續。":"練完就會出現交易紀錄，這一頁會自己更新。";$("link2").hidden=true}
+}
+async function refresh(){
+  const x=await get("index");if(x.kind!=="scale"){memory.set("game",GAME);location.replace("index.html");return}
+  const first=!I?.hours,same=I&&I.updated===x.updated,changed=JSON.stringify(I?.curve)!==JSON.stringify(x.curve);I=x;status();if(same||!I.hours)return;
+  if(changed){CH.clear();$("scrub").max=I.hours-1;await go(first?I.hours-1:T)}habit();exam();dirty=true;
+}
+const fail=e=>{if(I?.hours)note("讀不到資料："+e.message);else{$("waith").textContent="讀不到資料";$("waitp").textContent=e.message}};
+(async()=>{
+  buttons();requestAnimationFrame(frame);
+  if(L){$("link").hidden=$("link2").hidden=true;return refresh()}
+  if(!API){$("waith").textContent="還沒有連接資料";$("waitp").textContent="貼上你的 Apps Script 網址，就能看到秤一號的交易行為。";return}
+  const list=await get("games");if(!list.length)throw Error("還沒有任何遊戲的資料");if(!list.includes(GAME))GAME=list[0];
+  $("game").replaceChildren(...list.map(n=>{const o=el("option","",n);o.value=n;return o}));$("game").value=GAME;$("game").hidden=false;$("link").textContent="設定";
+  setInterval(()=>{if(!document.hidden)refresh().catch(fail)},60000);await refresh();
+})().catch(fail);
+</script>
+</body>
+</html>

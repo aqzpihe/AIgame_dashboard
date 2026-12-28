@@ -117,7 +117,7 @@ table{border-collapse:collapse;width:100%;font:12.5px var(--mono)}th{position:st
     <div class="seg" id="count" role="group" aria-label="顯示幾根"><button data-n="60">60 根</button><button data-n="240">240 根</button><button data-n="0">整天</button></div>
     <span class="key push"><b style="--c:var(--up)">多</b><b style="--c:var(--down)">空</b><b style="--c:var(--close)">想平倉</b></span></header>
     <div class="box"><canvas id="main" tabindex="0" role="img" aria-label="K 線與買賣點。左右方向鍵逐根移動，拖曳可以往前往後看。"></canvas></div><input type="range" id="scrub" aria-label="這一天的時間軸"></section>
-  <section class="p mind"><header><i>05</i><h2>AI 想法</h2><div class="seg" id="tab" role="group" aria-label="看想法、復盤或鐵律"><button data-t="now">想法</button><button data-t="review">復盤</button><button data-t="rules">鐵律</button></div><span class="sub push" id="mindn"></span></header><div id="mindbox" tabindex="0"></div></section>
+  <section class="p mind"><header><i>05</i><h2>AI 想法</h2><div class="seg" id="tab" role="group" aria-label="看想法、復盤、鐵律或記憶"><button data-t="now">想法</button><button data-t="review">復盤</button><button data-t="rules">鐵律</button><button data-t="memory">記憶</button></div><span class="sub push" id="mindn"></span></header><div id="mindbox" tabindex="0"></div></section>
 </div>
 <div class="row" id="r3">
   <section class="p deals"><header><i>06</i><h2>交易流水</h2><span class="sub" id="dealn"></span><button class="push" id="expand">展開全部 ⤢</button></header><div class="deal" id="dealhead"><span>編號</span><span>方向</span><span>進場時間</span><span class="px">進場價 → 出場價</span><span>賠｜賺</span><span>R</span><span>損益</span><span></span></div><div id="deals"></div></section>
@@ -151,7 +151,7 @@ const sg=(v,d=2)=>{const s=num(Math.abs(v),d);return(/[1-9]/.test(s)?v>0?"+":"�
 const money=v=>sg(v,Math.abs(v)<1?3:Math.abs(v)<1000?2:0),pc=v=>Math.round(v*100)+"%",key=([d,b])=>d*1e4+b;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),side=t=>t.s>0?C.up:C.down,arrow=t=>t.s>0?"▲ 多":"▼ 空";
 const avg=a=>a.length?a.reduce((s,t)=>s+t.r,0)/a.length:0,winr=a=>a.length?a.filter(t=>t.pnl>0).length/a.length:0;
-const SIZE={small:"小",medium:"中",large:"大"},STOP={tight:"近",medium:"中",wide:"遠"},HIT="觸及停損";
+const SIZE={small:"小",medium:"中",large:"大"},STOP={tight:"近",medium:"中",wide:"遠",far:"很遠",huge:"最遠"},stopsOf=()=>Object.entries(STOP).filter(([k])=>(I.stops||["tight","medium","wide"]).includes(k)),HIT="觸及停損";
 const how=t=>t.end===HIT?"停損":t.end==="關機"?"關機":"自己平倉";
 
 // ── 讀資料 ──
@@ -163,7 +163,7 @@ async function get(file){
   if(x.error)throw Error(x.error);
   return x;
 }
-let gen=0,I=null,rules=RULES,TR=[],POS=null,SUM=[0],VAL=[0],CV=[],CVP=[],DAY1=new Map(),trouble="";
+let gen=0,I=null,rules=RULES,TR=[],POS=null,SUM=[0],VAL=[0],CV=[],CVP=[],DAY1=new Map(),trouble="",FIRST=1;
 const TH=new Map(),days=new Map(),busy=new Map(),missed=new Map();
 function loadDay(d,fresh){                       // 抓一天的 K 線；同一天正在抓就不重複抓
   if(days.has(d)&&!fresh)return Promise.resolve();
@@ -177,7 +177,7 @@ function digest(){                               // 總覽 → 之後會一直�
   TR=I.trades.map(t=>mk(t,t.n,t.in,t.out));POS=I.pos?mk({...I.pos,in:I.pos.at},TR.length+1,I.pos.at):null;
   SUM=[0];VAL=[0];TR.forEach((t,i)=>{SUM.push(SUM[i]+t.pnl);VAL.push(VAL[i]+(t.held>=rules.min_hold))});
   CV=[I.start,...I.curve.map(x=>x[1])];DAY1=new Map();I.curve.forEach((x,i)=>{if(!DAY1.has(x[0]))DAY1.set(x[0],i+1)});let m=0;CVP=CV.map(v=>m=Math.max(m,v));
-  if($("day").length!==I.day){$("day").replaceChildren(...Array.from({length:I.day},(_,n)=>{const o=el("option","",`第 ${n+1} 天`);o.value=n+1;return o}))}
+  FIRST=I.first_day||1;if($("day").length!==I.day-FIRST+1||+$("day").options[0].value!==FIRST){$("day").replaceChildren(...Array.from({length:I.day-FIRST+1},(_,n)=>{const o=el("option","",`第 ${n+FIRST} 天`);o.value=n+FIRST;return o}))}
 }
 const curveAt=k=>{const d=Math.floor(k/1e4),a=DAY1.get(d)??CV.length;return Math.min(a-1+(k%1e4)/I.equity_every,CV.length-1)};
 const milestone=n=>rules.milestones[n]??rules.milestones[rules.milestones.length-1]+rules.milestone_step*(n-rules.milestones.length+1);
@@ -197,7 +197,7 @@ function build(d,k){
   NEAR=[...TR,...(POS?[POS]:[])].filter(t=>t.kz>=KEY[0]&&t.ka<=KEY[KEY.length-1]).map(t=>({...t,a:at(t.ka),z:t.kz===Infinity?1e9:t.kz>KEY[KEY.length-1]?1e9:at(t.kz)}));
 }
 async function older(){                          // 背景補上前幾天，15 分 K 和停損圖會用到
-  const mine=gen,d=D;for(let x=d-1;x>0&&x>d-4;x--){if(days.has(x))continue;try{await loadDay(x)}catch{return}if(mine!==gen||d!==D)return;build(D,KEY[T]);derive()}
+  const mine=gen,d=D;for(let x=d-1;x>=FIRST&&x>d-4;x--){if(days.has(x))continue;try{await loadDay(x)}catch{return}if(mine!==gen||d!==D)return;build(D,KEY[T]);derive()}
 }
 let play="live",gait=1,acc=0,ticket=0,chosen=0;
 async function go(k){                            // 整頁跳到某一刻
@@ -218,7 +218,7 @@ function derive(jumped){
   const r=R[T],now=KEY[T],old=V;let n=0,z=TR.length;while(n<z){const m=n+z>>1;TR[m].kz<=now?n=m+1:z=m}
   const open=n<TR.length?TR[n].ka<=now?TR[n]:null:POS&&POS.ka<=now?POS:null,helps=I.helps.filter(h=>key(h.at)<=now);
   let m=0;while(VAL[n]>=milestone(m))m++;
-  let fees=0;if(atEnd())fees=I.fees;else if(r.d>rules.fee_free_days){const j=open?at(open.ka)-1:T;fees=j<0?Math.max(0,Math.floor((curveAt(now)-curveAt(key([rules.fee_free_days+1,1])))*I.equity_every/rules.fee_every)*rules.fee):Math.max(0,Math.round(I.start+SUM[n]-R[j].e)+Math.floor((T-j)/rules.fee_every)*rules.fee)}
+  let fees=0;if(atEnd())fees=I.fees;else if(r.d>rules.fee_free_days){const j=open?at(open.ka)-1:T;fees=j<0?Math.max(0,Math.floor((curveAt(now)-curveAt(key([Math.max(FIRST,rules.fee_free_days+1),1])))*I.equity_every/rules.fee_every)*rules.fee):Math.max(0,Math.round(I.start+SUM[n]-R[j].e)+Math.floor((T-j)/rules.fee_every)*rules.fee)}
   const peak=Math.max(I.start,WPK[T],CVP[Math.floor(curveAt(now))]);
   V={r,now,n,open,helps,fees,peak,hp:clamp(r.e/peak,0,1),
     valid:VAL[n],from:m?milestone(m-1):0,next:milestone(m),tokens:atEnd()?I.tokens:Math.max(0,m-helps.filter(h=>h.kind!=="rescue").length),
@@ -278,7 +278,7 @@ function power(){
 function order(){
   const t=V.open||DONE[DONE.length-1],box=$("order");if(!t){box.replaceChildren(el("span","sub","還沒有下過單"));return}
   const row=(name,opts,on,p)=>el("div","",el("span","",name),...opts.map(([k,s],i)=>{const e=el("div","opt"+(opts.length>4?" six":"")+(k===on?" on":""),el("span","",s));if(p){e.append(el("small","",pc(p[i])));e.style.setProperty("--p",p[i]*100+"%")}else if(k===on)e.style.setProperty("--p","100%");e.style.setProperty("--c",side(t));return e}));
-  box.replaceChildren(el("span","sub",`${V.open?"這一筆":"上一筆"}實際下的單 #${t.n}`),row("方向",[["UP","▲ 多"],["DOWN","▼ 空"]],t.button),row(I.thinker?"風險":"倉位",I.thinker?I.risk_steps.map(x=>[x,x]):Object.entries(SIZE),t.size,t.odds?.[0]),row("停損",Object.entries(STOP),t.stop_kind,t.odds?.[1]));
+  box.replaceChildren(el("span","sub",`${V.open?"這一筆":"上一筆"}實際下的單 #${t.n}`),row("方向",[["UP","▲ 多"],["DOWN","▼ 空"]],t.button),row(I.thinker?"風險":"倉位",I.thinker?I.risk_steps.map(x=>[x,x]):Object.entries(SIZE),t.size,t.odds?.[0]),row("停損",stopsOf(),t.stop_kind,t.odds?.[1]));
 }
 
 // ── 交易流水 ──
@@ -305,7 +305,7 @@ function openAll(){
 
 // ── AI 想法 ──
 let tab="now",shownTh;
-const ACT={up:["▲ 按多",C.up],down:["▼ 按空",C.down],wait:["等待",C.wait],hold:["續抱",C.gold],close:["平倉",C.close]},KIND={recall:["翻看以前的 K 線",C.ink2],ask:["呼叫外援",C.gold],death:["資金賠光",C.loss],watch:["只能看",C.wait],review:["收盤復盤",C.close],rules:["改寫鐵律",C.gold]};
+const ACT={up:["▲ 按多",C.up],down:["▼ 按空",C.down],wait:["等待",C.wait],hold:["續抱",C.gold],close:["平倉",C.close]},KIND={tidy:["整理記憶",C.gold],evolve:["直覺進化",C.gold],diary:["一天的想法",C.gold],recall:["翻看舊資料",C.ink2],ask:["呼叫外援",C.gold],death:["資金賠光",C.loss],watch:["只能看",C.wait],review:["收盤復盤",C.close],rules:["改寫鐵律",C.gold]};
 const known=()=>{const now=KEY[T],o=[];for(let d=Math.max(1,D-3);d<=D;d++)for(const t of TH.get(d)||[])if(d*1e4+t.b<=now)o.push({...t,d,src:t});return o};
 function lastThought(){const l=TH.get(D)||[];let t=null;for(const x of l)if(D*1e4+x.b<=KEY[T])t=x;else break;return t}
 const chipOf=t=>{const[s,c]=ACT[t.act]||KIND[t.k]||["想法",C.ink2],e=el("span","chip",s);e.style.setProperty("--c",c);return[e,c]},line=(a,b,cls)=>el("p",cls||"",el("span","lab",a),b);
@@ -313,8 +313,11 @@ const tags=(...a)=>a.filter(Boolean).map(x=>el("span","",x)),gap=s=>/^[\w#]/.tes
 const why=t=>{const a=t.because||"",b=t.so||"";return(a?(/^因為/.test(a)?"":"因為")+gap(a):"")+(b?(a?"，":"")+(/^(所以|新鐵律|先翻看|鐵律沒有)/.test(b)?"":"所以")+gap(b):"")};
 function thoughtLines(t){
   if(t.k==="review")return[line("做對",t.look||"－"),line("做錯",t.because||"－"),line("教訓",t.so)];
+  if(t.k==="tidy")return[line("整理",t.so),line("理由",t.because||"－")];
+  if(t.k==="diary")return[el("p","say",t.so)];
+  if(t.k==="evolve")return[line("比較",t.because),line("結果",t.so)];
   if(t.k==="ask")return[line("想問",t.so)];if(t.k==="death")return[line("死因",t.because||"－"),line("記住",t.so||"－")];
-  return[t.look&&line("看到",t.look),t.recall&&line("想起",t.recall),line(t.k==="watch"?"如果能按":"想法",why(t)),t.lesson&&line(`檢討 #${t.last}`,t.lesson),t.note&&line("筆記",t.note)].filter(Boolean);
+  return[t.look&&line("看到",t.look),t.recall&&line("想起",t.recall),line(t.k==="watch"&&rules.unlock?.length?"如果能按":"想法",why(t)),t.lesson&&line(`檢討 #${t.last}`,t.lesson),t.note&&line("筆記",t.note)].filter(Boolean);
 }
 function think(th){
   shownTh=th;const box=$("mindbox"),out=[];document.querySelectorAll("#tab button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===tab));
@@ -334,14 +337,24 @@ function think(th){
     if(!l.length)out.push(el("div","sub","還沒有完成的交易"));
     for(const t of l){const chip=el("span","chip",arrow(t)),r=el("b","m",sg(t.r)+"R"),q=el("button","th",el("div","tl",...tags("#"+t.n),chip,r,...tags(how(t),`抱 ${t.held} 拍`)),line("進場",why(t)));chip.style.setProperty("--c",side(t));r.style.color=t.r<0?C.loss:C.win;q.style.setProperty("--c",t.r<0?C.loss:C.win);
       const v=D>t.out[0]&&t.review;if(v)q.append(line("做對",v.right||"－"),line("做錯",v.wrong||"－"),line("教訓",v.lesson));else if(t.lesson&&KEY[T]>t.kz)q.append(line("檢討",t.lesson));q.onclick=()=>jump(t);out.push(q)}
+  }else if(tab==="memory"){
+    const now=KEY[T],log=(I.tidy||[]).filter(x=>key(x.at)<=now),list=atEnd()?I.memory||[]:log[log.length-1]?.items||[];
+    $("mindn").textContent=I.book?`寫過 ${num(I.book)} 則，原文都留著`:"";
+    if(!list.length)out.push(el("div","sub",I.memory?"這時候還沒有整理過記憶":"這場遊戲是舊版，沒有記憶本"));
+    for(const x of list){const q=el("div","th",el("p","",x.text),el("div","tl",...tags(x.proof)));q.style.setProperty("--c",C.gold);out.push(q)}
+    if(log.length)out.push(el("h3","","每次整理"));
+    for(const x of log.slice().reverse()){const q=el("div","th",el("div","tl",...tags(`第 ${x.at[0]} 天 ${x.at[1]} 拍`,`${x.before[0]} 則 → ${x.after[0]} 則`)),el("p","",x.why));q.style.setProperty("--c",C.wait);out.push(q)}
+    if(I.gut){out.push(el("h3","",`直覺：第 ${I.gut.gen} 代，重練過 ${num(I.gut.seen)} 個時刻`));const born=I.gut.log.filter(x=>key(x.at)<=now);
+      if(!born.length)out.push(el("div","sub","還沒有進化過。每死一次，它有機會換代一次"));
+      for(const x of born.slice().reverse()){const q=el("div","th",el("div","tl",...tags(`第 ${x.at[0]} 天 ${x.at[1]} 拍`,x.changed?`換成第 ${x.gen} 代`:`維持第 ${x.gen} 代`)),el("p","",x.why));q.style.setProperty("--c",x.changed?C.gold:C.wait);out.push(q)}}
   }else{
     const now=KEY[T],log=I.rule_log.filter(x=>key(x.at)<=now),on=atEnd()?I.rules_now:log.findLast(x=>x.passed)?.rules||[],dead=I.deaths.filter(x=>key(x.at)<=now);
-    $("mindn").textContent=`考過 ${log.filter(x=>x.passed).length}／${log.length} 次`;
-    if(!on.length)out.push(el("div","sub","還沒有鐵律。每天收盤後它會自己寫，考贏舊的才換上"));
+    $("mindn").textContent=log.some(x=>x.direct)?`改過 ${log.length} 次`:`考過 ${log.filter(x=>x.passed).length}／${log.length} 次`;
+    if(!on.length)out.push(el("div","sub","還沒有鐵律。每天收盤後它會自己寫"));
     on.forEach((x,i)=>out.push(el("div","rule",el("b","",String(i+1)),el("p","",why(x)))));
     if(dead.length){out.push(el("h3","","死過的教訓"));for(const x of dead){const q=el("div","th",el("div","tl",`第 ${x.at[0]} 天，賠光 ${num(x.cap)}`),el("p","",x.lesson||"－"));q.style.setProperty("--c",C.loss);out.push(q)}}
-    if(log.length)out.push(el("h3","","每晚的考試"));
-    for(const x of log.slice().reverse()){const q=el("div","th",el("div","tl",...tags(`第 ${x.at[0]} 天`),el("b","",x.passed?"✓ 考過，換上":"✕ 沒過，維持舊的"),...tags(`新 ${sg(x.new)}R／舊 ${sg(x.old)}R，${x.n} 題`)),el("p","",x.why));q.style.setProperty("--c",x.passed?C.win:C.wait);out.push(q)}
+    if(log.length)out.push(el("h3","",log.some(x=>x.direct)?"每次改寫":"每晚的考試"));
+    for(const x of log.slice().reverse()){const q=el("div","th",el("div","tl",...tags(`第 ${x.at[0]} 天`),el("b","",x.direct?"直接換上":!x.n?"從訓練帶來":x.passed?"✓ 考過，換上":"✕ 沒過，維持舊的"),...tags(x.n&&`新 ${sg(x.new)}R／舊 ${sg(x.old)}R，${x.n} 題`)),el("p","",x.why));q.style.setProperty("--c",x.passed?C.win:C.wait);out.push(q)}
   }
   box.replaceChildren(...out);box.scrollTop=0;
 }
@@ -359,7 +372,7 @@ function chat(type){
     if(type&&!calm){typing={text,full:h.zh,n:0};text.after(el("i","caret"))}else text.textContent=h.zh;
     box.scrollTop=0;
   }
-  const p=clamp((V.valid-V.from)/(V.next-V.from),0,1);$("enring").setAttribute("stroke-dasharray",`${p*100} 100`);$("entok").textContent=V.tokens;$("ena").textContent=`可用外援 ${V.tokens} 次`;$("enb").textContent=`能量 ${num(V.valid)}／${num(V.next)}，滿了多一次`;
+  const p=clamp((V.valid-V.from)/(V.next-V.from),0,1);$("enring").setAttribute("stroke-dasharray",`${p*100} 100`);$("entok").textContent=V.tokens;$("ena").textContent=`可用外援 ${V.tokens} 次`;$("enb").textContent=V.next<1e9?`能量 ${num(V.valid)}／${num(V.next)}，滿了多一次`:`這場沒有外援，有效交易 ${num(V.valid)} 筆`;
 }
 function typeOn(dt){if(!typing)return;typing.n+=dt*.035;typing.text.textContent=typing.full.slice(0,typing.n);if(typing.n>=typing.full.length){typing.text.nextElementSibling?.remove();typing=null}}
 
@@ -503,7 +516,7 @@ function stopChart(t){
 }
 function stops(){
   const hit=DONE.filter(t=>t.end===HIT).length;$("stopn").textContent=V.n?`${num(hit)} 筆撞線（${pc(hit/V.n)}）`:"";
-  $("stops").replaceChildren(el("div","h",el("span","","停損"),el("span","","撞到停損線的比例"),el("span"),el("span","","平均")),...Object.entries(STOP).map(([k,s])=>{const a=DONE.filter(t=>t.stop_kind===k),p=a.length?a.filter(t=>t.end===HIT).length/a.length:0,u=el("u");u.style.cssText=`left:0;width:${p*100}%`;u.style.setProperty("--c",C.loss);const e=el("div","",el("span","",s),el("div","bar",u),el("span","",a.length?pc(p):"－"),el("span","dim",a.length?sg(avg(a))+"R":""));e.title=`停損距離「${s}」：${a.length} 筆，${pc(p)} 撞到停損，平均 ${sg(avg(a))}R`;return e}));
+  $("stops").replaceChildren(el("div","h",el("span","","停損"),el("span","","撞到停損線的比例"),el("span"),el("span","","平均")),...stopsOf().map(([k,s])=>{const a=DONE.filter(t=>t.stop_kind===k),p=a.length?a.filter(t=>t.end===HIT).length/a.length:0,u=el("u");u.style.cssText=`left:0;width:${p*100}%`;u.style.setProperty("--c",C.loss);const e=el("div","",el("span","",s),el("div","bar",u),el("span","",a.length?pc(p):"－"),el("span","dim",a.length?sg(avg(a))+"R":""));e.title=`停損距離「${s}」：${a.length} 筆，${pc(p)} 撞到停損，平均 ${sg(avg(a))}R`;return e}));
 }
 
 // 09 把握與勝率（和戰績分佈共用一格）
@@ -567,7 +580,7 @@ async function refresh(first){
   if(working===gen)return;const mine=working=gen;
   try{
     if(API&&first)await games();
-    const next=await get("index"),from=I?I.day:next.day;if(mine!==gen)return;
+    const next=await get("index"),from=I?I.day:next.day;if(mine!==gen)return;if(next.kind==="scale"){memory.set("game",GAME);location.replace("scale.html");return}   // 秤一號有自己的面板
     trouble="";if(I&&next.updated===I.updated){ticker();return}
     await Promise.all([...new Set([from,next.day])].map(d=>loadDay(d,true)));if(mine!==gen)return;       // 換日時，前一天的最後幾根也要重抓
     I=next;digest();document.title=`${I.name}｜交易員觀測站`;$("demo").hidden=!!API;
